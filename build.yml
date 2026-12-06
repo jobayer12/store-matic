@@ -24,9 +24,34 @@ jobs:
 
       - run: npm install
       - run: npx cap sync android
+      
       - name: Fix Cordova Gradle
         run: |
-          sed -i 's/for (def func : cdvPluginPostBuildExtras)/def postBuildExtras = project.ext.has("cdvPluginPostBuildExtras") ? project.ext.cdvPluginPostBuildExtras : []\nfor (def func : postBuildExtras)/' android/capacitor-cordova-android-plugins/build.gradle
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          p = Path("android/capacitor-cordova-android-plugins/build.gradle")
+          s = p.read_text()
+
+          pattern = r"for \(def func : cdvPluginPostBuildExtras\)\s*\{\s*func\(\)\s*\}"
+
+          replacement = """def postBuildExtras = project.ext.has('cdvPluginPostBuildExtras') ? project.ext.cdvPluginPostBuildExtras : []
+
+          for (def func : postBuildExtras) {
+              func()
+          }"""
+
+          s, count = re.subn(pattern, replacement, s)
+
+          if count != 1:
+              raise SystemExit(f"Expected 1 replacement, got {count}")
+
+          p.write_text(s)
+          print("FIX APPLIED SUCCESSFULLY")
+          print("\n".join(s.splitlines()[-12:]))
+          PY
+
       - run: chmod +x android/gradlew
       - run: cd android && ./gradlew assembleDebug
 
