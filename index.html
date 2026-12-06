@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Store Matic – Sohoj Hisab</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3fb;--card:#fff;--card2:#e6eefb;--text:#0c1a30;--muted:#5b6e8c;--accent:#0b6cf0;--line:#d5e0f2;--red:#d93455;--green:#0f9e5e;--shadow:0 6px 20px rgba(20,50,100,.08);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#090e1a;--card:#111b2e;--card2:#172640;--text:#fff;--muted:#9db2cf;--accent:#2f8cff;--line:#1f3250;--red:#ff4d6d;--green:#22d98a;--shadow:none}}
+:root[data-theme="dark"]{--bg:#090e1a;--card:#111b2e;--card2:#172640;--text:#fff;--muted:#9db2cf;--accent:#2f8cff;--line:#1f3250;--red:#ff4d6d;--green:#22d98a;--shadow:none}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter','Hind Siliguri',system-ui,sans-serif;min-height:100vh}
+body:lang(bn),html[lang=bn] body{font-family:'Hind Siliguri','Inter',system-ui,sans-serif}
+#app{max-width:520px;margin:0 auto;padding:16px 16px 100px}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.head{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
+.logo{width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#1e90ff,#0a5be0);display:grid;place-items:center;box-shadow:0 8px 20px rgba(20,110,255,.35)}
+.logo svg{width:30px;height:30px}
+.head h1{margin:0;font-size:22px;letter-spacing:.06em;font-weight:700}
+.head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.stat .ic{width:44px;height:44px;border-radius:14px;background:var(--card2);color:var(--accent);display:grid;place-items:center;margin-bottom:10px}
+.stat small{color:var(--muted);font-size:13px;display:block}
+.stat b{font-size:22px;display:block;margin-top:4px;word-break:break-word}
+.stat.due b{color:var(--red)}
+h2{font-size:19px;margin:24px 0 12px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.act{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:600;font-size:15px;text-align:center;box-shadow:var(--shadow);transition:transform .12s}
+.act:active{transform:scale(.96)}
+.act .ic{width:50px;height:50px;border-radius:16px;background:var(--card2);color:var(--accent);display:grid;place-items:center}
+.search{margin-top:16px;width:100%;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px 16px;color:var(--muted);text-align:left}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.dot{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.dot.due{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.dot.pay{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.row .m{flex:1;min-width:0}
+.row .m b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .m small{color:var(--muted);font-size:12px}
+.amt-due{color:var(--red);font-weight:700}.amt-pay{color:var(--green);font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:26px 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav div{display:flex;width:100%;max-width:520px}
+nav button{flex:1;background:none;padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--muted)}
+nav button.on{color:var(--accent);font-weight:600}
+#sheetWrap{position:fixed;inset:0;background:var(--bg);display:none;align-items:stretch;justify-content:center;z-index:20}
+#sheetWrap.open{display:flex}
+#sheet{background:var(--bg);width:100%;max-width:520px;height:100%;border-radius:0;display:flex;flex-direction:column;animation:up .22s ease-out;padding-bottom:env(safe-area-inset-bottom,0px)}
+#sheet{padding-top:env(safe-area-inset-top,0px)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 8px}
+.sh h3{margin:0;font-size:19px}
+.x{width:38px;height:38px;border-radius:12px;background:var(--card2);font-size:22px}
+#sheetBody{flex:1;padding:6px 18px 22px;overflow:auto}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px;color:var(--muted)}
+input,select{width:100%;font:inherit;color:var(--text);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;outline:0;margin-bottom:8px}
+input:focus,select:focus{border-color:var(--accent)}
+.amt{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px;margin-bottom:8px}
+.amt input{border:0;margin:0;padding:13px 0;background:none}
+.amt span{color:var(--accent);font-weight:700;font-size:20px}.amt em{color:var(--muted);font-style:normal;font-size:13px}
+.ddb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:8px}
+.ddb svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.ddp{display:none;background:var(--card);border:1.5px solid var(--accent);border-radius:16px;padding:10px;margin-bottom:10px}
+.ddp.open{display:block}
+.ddp input{margin-bottom:8px}
+#ddl{max-height:220px;overflow:auto}
+.ddo{display:block;width:100%;text-align:left;background:none;padding:12px;border-radius:12px;font-weight:600}
+.ddo small{color:var(--muted);font-weight:400}
+.ddo:active,.ddo.on{background:var(--card2)}
+.hint{font-size:13px;color:var(--muted);min-height:18px}
+.primary{width:100%;margin-top:14px;background:linear-gradient(135deg,#1e90ff,#0a5be0);color:#fff;padding:15px;border-radius:15px;font-weight:700;font-size:16px;box-shadow:0 8px 18px rgba(20,110,255,.3)}
+.ghost{background:var(--card2);padding:12px;border-radius:13px;font-weight:600;flex:1}
+.pair{display:flex;gap:10px;margin-top:12px}
+.cust{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;display:block}
+.cust b{font-size:16px;display:block}.cust small{color:var(--muted);display:block;margin-top:2px;font-size:13px}
+.cust .d{margin-top:8px;font-weight:700;color:var(--red)}.cust .d.ok{color:var(--green)}
+.bar{height:8px;border-radius:6px;background:var(--card2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#1e90ff,#6bb8ff);border-radius:6px}
+.seg{display:flex;gap:8px}.seg button{flex:1;padding:12px;border-radius:13px;background:var(--card2);font-weight:600}
+.seg button.on{background:var(--accent);color:#fff}
+.danger{width:100%;margin-top:10px;padding:13px;border-radius:14px;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);font-weight:700}
+.mini{background:var(--card2);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;flex:none}
+.mini.red{background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red)}
+.badge{display:inline-block;background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;margin-left:6px}
+.note{color:var(--muted);font-size:12px;font-style:italic;white-space:pre-wrap;word-break:break-word}
+.warn{display:flex;align-items:center;gap:8px}.warn span{flex:1;cursor:pointer}.warn button{background:none;font-size:22px;color:inherit;padding:0 4px}
+.badge.today{background:color-mix(in srgb,#f5a524 22%,transparent);color:#f5a524}
+.warn.today{background:color-mix(in srgb,#f5a524 18%,transparent);color:#f5a524;margin-top:10px}
+a.ghost{text-decoration:none;color:inherit;text-align:center;font-size:14px}
+textarea{width:100%;font:inherit;color:var(--text);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;min-height:130px;outline:0}
+.warn{width:100%;text-align:left;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);border-radius:16px;padding:13px 16px;font-weight:700;margin-top:14px}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px}
+#lock.on{display:flex}#lock input{max-width:260px;text-align:center;font-size:24px;letter-spacing:.3em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translate(-50%,-90px);background:var(--card);border:1px solid var(--line);padding:13px 18px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:200;transition:transform .25s;max-width:90%;text-align:center;font-weight:600}
+#toast.show{transform:translate(-50%,0)}#toast.ok{border-color:var(--green)}#toast.err{border-color:var(--red)}
+#auth{position:fixed;inset:0;background:var(--bg);z-index:120;display:none;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 20px calc(env(safe-area-inset-bottom,0px) + 28px)}
+#auth.on{display:block}
+.authbox{max-width:420px;margin:0 auto}
+.authbox .alang{display:flex;justify-content:flex-end;gap:6px;margin-bottom:6px}
+.authbox .alang button{background:var(--card2);padding:7px 12px;border-radius:10px;font-weight:600;font-size:13px}
+.authbox .alang button.on{background:var(--accent);color:#fff}
+.authbox .brand{text-align:center;margin:8px 0 18px}
+.authbox .brand .logo{width:72px;height:72px;border-radius:22px;margin:0 auto 12px}
+.authbox .brand .logo svg{width:38px;height:38px}
+.authbox .brand h1{margin:0;font-size:24px;letter-spacing:.08em}
+.authbox h2{margin:0 0 4px;font-size:21px}
+.authbox .sub{color:var(--muted);font-size:14px;margin:0 0 6px}
+.pw{position:relative}.pw input{padding-right:74px}
+.pw .eye{position:absolute;right:8px;top:7px;background:var(--card2);color:var(--accent);border-radius:10px;padding:7px 11px;font-size:13px;font-weight:700}
+.chk{display:flex;align-items:center;gap:10px;font-weight:500;margin-top:10px}
+.chk input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.alink{display:block;width:100%;text-align:center;background:none;color:var(--accent);font-weight:600;padding:14px 0 4px}
+.authbox .info{background:var(--card2);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--muted);margin:12px 0}
+.otpin{text-align:center;font-size:28px;letter-spacing:.45em;font-weight:700;padding-left:calc(14px + .45em)}
+.demo{background:color-mix(in srgb,#f5a524 18%,transparent);color:#f5a524;border-radius:14px;padding:12px 14px;font-size:13px;font-weight:600;margin:12px 0}
+.demo b{font-size:18px;letter-spacing:.2em}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheetWrap"><div id="sheet"><div class="sh"><h3 id="sheetTitle"></h3><button class="x" data-act="close">×</button></div><div id="sheetBody"></div></div></div>
+<div id="lock"></div>
+<div id="auth"></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={customers:[],tx:[],lang:'en',theme:'dark',seq:1,pin:''},view='home',resetArm=false,histMode='24h',armTx=0,armDel=0,curC=0;
+try{const r=localStorage.getItem('sohoj-hisab');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+S.tx=S.tx.filter(x=>Date.now()-x.at<400*864e5);
+S.user=S.user||null;S.keep=!!S.keep;S.in=!!S.in&&S.keep&&!!S.user&&!!S.user.hash;
+const AT={
+'Create your account':['Create your account','অ্যাকাউন্ট খুলুন'],
+'Register your shop to get started':['Register your shop to get started','শুরু করতে আপনার দোকান রেজিস্টার করুন'],
+'Login to continue':['Login to continue','চালিয়ে যেতে লগইন করুন'],
+'Welcome back':['Welcome back','স্বাগতম'],
+'Full name':['Full name','পুরো নাম'],'Shop name':['Shop name','দোকানের নাম'],'Mobile number':['Mobile number','মোবাইল নম্বর'],
+'Password':['Password','পাসওয়ার্ড'],'Confirm password':['Confirm password','পাসওয়ার্ড আবার দিন'],
+'Register':['Register','রেজিস্টার করুন'],'Login':['Login','লগইন'],
+'Keep me logged in':['Keep me logged in','আমাকে লগইন রাখুন'],
+'Forgot password?':['Forgot password?','পাসওয়ার্ড ভুলে গেছেন?'],'Back to login':['Back to login','লগইনে ফিরে যান'],
+'Show':['Show','দেখান'],'Hide':['Hide','লুকান'],
+'Enter your full name':['Enter your full name','আপনার পুরো নাম লিখুন'],
+'Enter shop name':['Enter shop name','দোকানের নাম লিখুন'],
+'Enter a valid mobile number (01XXXXXXXXX)':['Enter a valid mobile number (01XXXXXXXXX)','সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)'],
+'Password must be at least 6 characters':['Password must be at least 6 characters','পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে'],
+'Passwords do not match':['Passwords do not match','পাসওয়ার্ড মিলছে না'],
+'Account created!':['Account created!','অ্যাকাউন্ট তৈরি হয়েছে!'],
+'Wrong mobile number or password':['Wrong mobile number or password','মোবাইল নম্বর বা পাসওয়ার্ড ভুল'],
+'Too many attempts. Try again in':['Too many attempts. Try again in','অনেকবার ভুল হয়েছে। আবার চেষ্টা করুন'],
+'Logged out':['Logged out','লগআউট হয়েছে'],'Logout':['Logout','লগআউট'],'Account':['Account','অ্যাকাউন্ট'],
+'Enter mobile number and password':['Enter mobile number and password','মোবাইল নম্বর ও পাসওয়ার্ড দিন'],
+'Reset account':['Reset account','অ্যাকাউন্ট রিসেট'],
+'Forgot note':['Your data is saved on this device only, so there is no email or SMS recovery. Resetting deletes the account and ALL customers and transactions on this device.','আপনার ডেটা শুধু এই ডিভাইসে সেভ থাকে, তাই ইমেইল বা SMS দিয়ে পুনরুদ্ধার সম্ভব নয়। রিসেট করলে অ্যাকাউন্টসহ এই ডিভাইসের সব কাস্টমার ও লেনদেন মুছে যাবে।'],
+'Reset and erase all data':['Reset and erase all data','রিসেট করুন ও সব ডেটা মুছুন'],
+'Tap again to confirm':['Tap again to confirm','নিশ্চিত করতে আবার চাপুন'],
+'Account reset. Please register again.':['Account reset. Please register again.','অ্যাকাউন্ট রিসেট হয়েছে। আবার রেজিস্টার করুন।'],
+'Account stays on this device':['Your account is stored on this device only.','আপনার অ্যাকাউন্ট শুধু এই ডিভাইসে সংরক্ষিত থাকে।'],
+'Verify mobile number':['Verify mobile number','মোবাইল নম্বর যাচাই করুন'],
+'We sent a 6-digit code to':['We sent a 6-digit code to','৬ সংখ্যার কোড পাঠানো হয়েছে'],
+'Verify':['Verify','যাচাই করুন'],'Resend code':['Resend code','আবার পাঠান'],'Resend in':['Resend in','আবার পাঠানো যাবে'],
+'Change number':['Change number','নম্বর বদলান'],
+'Demo OTP note':['Demo mode: no real SMS is sent. Your code is','ডেমো মোড: আসল SMS যায় না। আপনার কোড'],
+'Enter the 6-digit OTP':['Enter the 6-digit OTP','৬ সংখ্যার OTP দিন'],
+'Wrong or expired OTP':['Wrong or expired OTP','OTP ভুল বা মেয়াদ শেষ'],
+'Too many wrong OTP attempts. Request a new code.':['Too many wrong OTP attempts. Request a new code.','অনেকবার ভুল OTP। নতুন কোড নিন।'],
+'Login with OTP':['Login with OTP instead','OTP দিয়ে লগইন করুন'],
+'Send OTP':['Send OTP','OTP পাঠান'],'Reset password':['Reset password','পাসওয়ার্ড রিসেট'],
+'Reset sub':['Enter your registered mobile number. We will send a code to verify it is you.','আপনার রেজিস্টার্ড মোবাইল নম্বর দিন। আপনি কিনা যাচাই করতে একটি কোড পাঠানো হবে।'],
+'New password':['New password','নতুন পাসওয়ার্ড'],'Save password':['Save password','পাসওয়ার্ড সেভ করুন'],
+'Password changed!':['Password changed!','পাসওয়ার্ড বদলেছে!'],
+'Number not registered':['This number is not registered on this device','এই নম্বর এই ডিভাইসে রেজিস্টার্ড নয়'],
+'Could not send OTP':['Could not send OTP. Try again.','OTP পাঠানো যায়নি। আবার চেষ্টা করুন।'],
+'OTP sent':['OTP sent','OTP পাঠানো হয়েছে'],
+'No OTP? Erase account':['Can’t get the OTP? Erase account and data','OTP পাচ্ছেন না? অ্যাকাউন্ট ও ডেটা মুছুন'],
+'Verified':['Mobile number verified','মোবাইল নম্বর যাচাই হয়েছে'],
+'Create with name+phone':['Enter your name and mobile number. We will send an OTP to verify it.','আপনার নাম ও মোবাইল নম্বর দিন। যাচাই করতে একটি OTP পাঠানো হবে।'],
+'Login with phone':['Enter your registered mobile number. We will send an OTP.','আপনার রেজিস্টার্ড মোবাইল নম্বর দিন। আমরা OTP পাঠাব।'],
+'Have account? Login':['Already have an account? Login','অ্যাকাউন্ট আছে? লগইন করুন'],
+'New here? Register':['New here? Register','নতুন? রেজিস্টার করুন'],
+'No account for this number. Please register.':['No account found for this number. Please register.','এই নম্বরে কোনো অ্যাকাউন্ট পাওয়া যায়নি। রেজিস্টার করুন।'],
+'Data restored':['Welcome back! Your data was restored.','স্বাগতম! আপনার সব ডেটা ফিরে এসেছে।'],
+'Server error':['Could not reach the server. Check your internet and try again.','সার্ভারে যোগাযোগ করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'],
+'Backed up under number':['Your data is backed up under your mobile number, so you can get it back anytime.','আপনার ডেটা মোবাইল নম্বরের সাথে ব্যাকআপ থাকে, যেকোনো সময় ফিরে পাবেন।'],
+'Clear this device':['Logout and clear this device','লগআউট ও এই ডিভাইস থেকে ডেটা মুছুন'],
+'Clear note':['Your data stays saved under your mobile number. Login again to get it back.','আপনার ডেটা মোবাইল নম্বরের সাথে সেভ থাকবে। আবার লগইন করলে ফিরে পাবেন।'],
+'Device cleared':['Device cleared. Login to restore your data.','ডিভাইস পরিষ্কার হয়েছে। ডেটা ফেরাতে লগইন করুন।'],
+'PIN (6 digits)':['PIN (6 digits)','পিন (৬ সংখ্যা)'],'Confirm PIN':['Confirm PIN','পিন আবার দিন'],
+'PIN must be 6 digits':['PIN must be exactly 6 digits','পিন অবশ্যই ৬ সংখ্যার হতে হবে'],
+'PINs do not match':['PINs do not match','পিন মিলছে না'],
+'Reg sub':['Enter your name, mobile number and a 6-digit PIN.','আপনার নাম, মোবাইল নম্বর ও ৬ সংখ্যার পিন দিন।'],
+'Login sub':['Login with your mobile number and PIN.','মোবাইল নম্বর ও পিন দিয়ে লগইন করুন।'],
+'Wrong number or PIN':['Wrong mobile number or PIN. New here? Please register.','মোবাইল নম্বর বা পিন ভুল। নতুন হলে রেজিস্টার করুন।'],
+'Already registered':['This number is already registered. Please login.','এই নম্বর আগেই রেজিস্টার করা। লগইন করুন।'],
+'Too many attempts, try later':['Too many attempts. Please try again later.','অনেকবার ভুল হয়েছে। কিছুক্ষণ পরে চেষ্টা করুন।'],
+'PIN note':['Keep your PIN safe. It cannot be recovered if you forget it.','পিন নিরাপদে রাখুন। ভুলে গেলে ফেরত পাওয়া যাবে না।'],
+'Demo cloud note':['Demo backup: saved in this browser only. Connect Firebase to back up online.','ডেমো ব্যাকআপ: শুধু এই ব্রাউজারে থাকে। অনলাইনে রাখতে Firebase যুক্ত করুন।'],
+'Backup now':['Backup now','এখনই ব্যাকআপ নিন'],'Backed up!':['Backed up!','ব্যাকআপ হয়েছে!'],'Backup failed':['Backup failed. Check internet.','ব্যাকআপ হয়নি। ইন্টারনেট দেখুন।'],
+'Cloud on':['Online backup: ON','অনলাইন ব্যাকআপ: চালু'],'Cloud demo':['Backup: demo (this browser only)','ব্যাকআপ: ডেমো (শুধু এই ব্রাউজার)'],
+'Last backup':['Last backup','সর্বশেষ ব্যাকআপ'],'Not yet':['not yet','এখনো হয়নি']
+};
+const a$=k=>(AT[k]||[k,k])[S.lang==='bn'?1:0];
+ // keep 400 days only
+const save=()=>{try{localStorage.setItem('sohoj-hisab',JSON.stringify(S))}catch(e){}try{cloudSoon()}catch(e){}};
+const BN={'Business Management':'ব্যবসা ব্যবস্থাপনা','Total Customers':'মোট কাস্টমার','Total Due':'মোট বাকি','Total Received':'মোট গ্রহণ','Quick Actions':'দ্রুত কাজ','Add Customer':'নতুন কাস্টমার যোগ করুন','Customer List':'কাস্টমার তালিকা','Add Due':'বাকি যোগ করুন','Receive Payment':'টাকা গ্রহণ করুন','Search customer':'কাস্টমার খুঁজুন','Search by name or phone':'নাম অথবা ফোন নম্বর দিয়ে খুঁজুন','Home':'হোম','History':'ইতিহাস','Reports':'রিপোর্ট','Settings':'সেটিংস','Customer Name':'কাস্টমারের নাম','Enter Customer Name':'কাস্টমারের নাম লিখুন','Phone Number':'ফোন নম্বর','Address':'ঠিকানা','Save Customer':'কাস্টমার সংরক্ষণ করুন','Save Due':'বাকি সংরক্ষণ করুন','Save Payment':'পেমেন্ট সংরক্ষণ করুন','Customer':'কাস্টমার','Amount':'টাকার পরিমাণ','Select Customer':'কাস্টমার নির্বাচন করুন','Current due':'বর্তমান বাকি','Please enter customer name.':'কাস্টমারের নাম লিখুন।','Customer saved successfully!':'কাস্টমার সফলভাবে সংরক্ষণ হয়েছে!','Please select a customer.':'একজন কাস্টমার নির্বাচন করুন।','Please enter an amount.':'টাকার পরিমাণ লিখুন।','Amount must be greater than zero.':'টাকার পরিমাণ শূন্যের বেশি হতে হবে।','This customer has no remaining due.':'এই কাস্টমারের কোনো বাকি নেই।','Payment cannot be greater than remaining due.':'অবশিষ্ট বাকি থেকে বেশি টাকা গ্রহণ করা যাবে না।','Due saved successfully!':'বাকি সফলভাবে সংরক্ষণ হয়েছে!','Payment saved successfully!':'পেমেন্ট সফলভাবে সংরক্ষণ হয়েছে!','Remaining Due':'অবশিষ্ট বাকি','Due Added':'বাকি যোগ','Payment Received':'টাকা জমা','No customers found':'কোনো কাস্টমার পাওয়া যায়নি','No transactions found':'কোনো লেনদেন পাওয়া যায়নি','Recent Activity':'সাম্প্রতিক লেনদেন','Top Dues':'সবচেয়ে বেশি বাকি','Language':'ভাষা','Theme':'থিম','Auto':'অটো','Light':'লাইট','Dark':'ডার্ক','Reset all data':'সব তথ্য মুছুন','Tap again to confirm':'নিশ্চিত করতে আবার চাপুন','Data is saved on this device only.':'তথ্য শুধু এই ডিভাইসে সংরক্ষিত থাকে।','Transaction History':'লেনদেনের ইতিহাস','Due':'বাকি','Phone':'ফোন','All clear!':'সব পরিষ্কার!','Data was reset':'তথ্য মুছে ফেলা হয়েছে','Last 24 hours':'গত ২৪ ঘণ্টা','All':'সব','Updates automatically every 24 hours':'প্রতি ২৪ ঘণ্টা পর পর অটো আপডেট হয়','Edit':'এডিট','Delete customer':'কাস্টমার ডিলিট','Tap again to delete':'ডিলিট করতে আবার চাপুন','Save Changes':'পরিবর্তন সংরক্ষণ করুন','Customer updated!':'কাস্টমার আপডেট হয়েছে!','Customer deleted':'কাস্টমার ডিলিট হয়েছে','Transaction deleted':'লেনদেন ডিলিট হয়েছে','Due Date':'টাকা দেওয়ার তারিখ','Optional':'ঐচ্ছিক','Overdue':'মেয়াদ শেষ','Note':'নোট','Note (e.g. rice 5 kg)':'নোট (যেমন: চাল ৫ কেজি)','Call':'কল','SMS':'এসএমএস','WhatsApp':'হোয়াটসঅ্যাপ','Statement':'স্টেটমেন্ট','Copy text':'টেক্সট কপি','Share on WhatsApp':'হোয়াটসঅ্যাপে পাঠান','Copied!':'কপি হয়েছে!','Backup & Restore':'ব্যাকআপ ও রিস্টোর','Backup note':'এই লেখাটা কপি করে নিরাপদ জায়গায় রাখুন (নোটস বা হোয়াটসঅ্যাপ)। রিস্টোর করতে সেভ করা ব্যাকআপ এখানে পেস্ট করে "রিস্টোর" চাপুন। রিস্টোর করলে বর্তমান সব তথ্য বদলে যাবে।','Copy backup':'ব্যাকআপ কপি','Restore':'রিস্টোর','Backup restored!':'ব্যাকআপ রিস্টোর হয়েছে!','Invalid backup':'ব্যাকআপ সঠিক নয়','PIN Lock':'পিন লক','Set PIN':'পিন সেট করুন','Change PIN':'পিন পরিবর্তন','Remove PIN':'পিন মুছুন','Lock now':'এখনই লক','Enter PIN':'পিন দিন','Unlock':'আনলক','Wrong PIN':'ভুল পিন','PIN must be 4 to 6 digits':'পিন ৪ থেকে ৬ সংখ্যার হতে হবে','PIN saved':'পিন সেট হয়েছে','PIN removed':'পিন মুছে ফেলা হয়েছে','Total Given':'মোট বাকি দেওয়া','Overdue customers':'মেয়াদ শেষ কাস্টমার','Today':'আজ','This month':'এই মাস','Given':'বাকি দেওয়া','Received':'গ্রহণ','customers are overdue':'জন কাস্টমারের বাকির মেয়াদ শেষ','Backup':'ব্যাকআপ','Closing balance':'সর্বশেষ বাকি','Date':'তারিখ','No due date':'তারিখ নেই','days':'দিন','Pick a date':'তারিখ বেছে নিন','Days':'দিন সংখ্যা','e.g.':'যেমন','Due today':'আজ দেওয়ার দিন','customers pay today':'জন কাস্টমারের আজ টাকা দেওয়ার দিন','Reminders':'রিমাইন্ডার','New due date':'নতুন তারিখ','Save new date':'নতুন তারিখ সংরক্ষণ করুন','Pick a future date':'ভবিষ্যতের একটি তারিখ দিন','Due date updated!':'তারিখ বদলে গেছে!'};
+const EN={'Due Date':'Payment Date','Backup note':'Copy this text and save it somewhere safe (Notes or WhatsApp). To restore, paste a saved backup here and press Restore. Restoring replaces all current data.'};
+const t=k=>S.lang==='bn'?(BN[k]||k):(EN[k]||k);
+const bal=id=>S.tx.reduce((a,x)=>x.cid===id?a+(x.type==='due'?x.amt:-x.amt):a,0);
+const loc=()=>S.lang==='bn'?'bn-BD':'en-US';
+const fmt=n=>'৳'+n.toLocaleString(loc(),{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=n=>n.toLocaleString(loc());
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dueIn=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const openDues=id=>{const l=S.tx.filter(x=>x.cid===id).sort((a,b)=>a.at-b.at);let p=l.reduce((a,x)=>x.type==='pay'?a+x.amt:a,0);return l.filter(x=>{if(x.type!=='due')return false;if(p>=x.amt-0.005){p-=x.amt;return false}p=0;return true})};
+const overdue=id=>openDues(id).some(x=>x.due&&x.due<today());
+const dueToday=id=>openDues(id).some(x=>x.due===today());
+const ph=p=>{p=(p||'').replace(/\D/g,'');return p.startsWith('0')?'88'+p:p};
+const when=a=>new Date(a).toLocaleString(S.lang==='bn'?'bn-BD':'en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const cname=id=>(S.customers.find(c=>c.id===id)||{name:'—'}).name;
+const I={
+user:'<svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M2 21c0-4 3.5-7 8-7M18 8v6M15 11h6"/></svg>',
+users:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 010 8M22 21c0-3-2-5-4-6"/></svg>',
+list:'<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+wallet:'<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20M16 15h2"/></svg>',
+recv:'<svg viewBox="0 0 24 24"><path d="M12 3v11M7 10l5 5 5-5M4 20h16"/></svg>',
+send:'<svg viewBox="0 0 24 24"><path d="M12 15V4M7 8l5-5 5 5M4 20h16"/></svg>',
+search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>',
+hist:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+rep:'<svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-8M12 20V4M17 20v-12"/></svg>',
+set:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>',
+store:'<svg viewBox="0 0 24 24" style="stroke:#fff"><path d="M3 9l2-5h14l2 5M4 9h16v11H4zM10 20v-6h4v6"/></svg>'};
+function toast(m,ok=true){const e=$('#toast');e.textContent=m;e.className='show '+(ok?'ok':'err');clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2600)}
+function sheet(title,body,mount){$('#sheetTitle').textContent=title;$('#sheetBody').innerHTML=body;$('#sheetWrap').classList.add('open');mount&&mount()}
+function closeSheet(){$('#sheetWrap').classList.remove('open')}
+function txRow(x,showName=true,del=false){const d=x.type==='due';return `<div class="row"><div class="dot ${d?'due':'pay'}">${d?I.send:I.recv}</div><div class="m"><b>${showName?esc(cname(x.cid)):t(d?'Due Added':'Payment Received')}</b><small>${showName?t(d?'Due Added':'Payment Received')+' · ':''}${when(x.at)}</small>${x.note?`<div class="note">${esc(x.note)}</div>`:''}${x.due?`<div class="note">${t('Due Date')}: ${esc(x.due)}</div>`:''}</div><span class="${d?'amt-due':'amt-pay'}">${d?'+':'−'}${fmt(x.amt)}</span>${del?`<button class="mini ${armTx===x.id?'red':''}" data-act="dtx:${x.id}">${armTx===x.id?t('Tap again to delete'):'×'}</button>`:''}</div>`}
+function render(){
+ document.documentElement.lang=S.lang;
+ document.documentElement.dataset.theme=S.theme==='light'?'light':'dark';
+ const due=S.customers.reduce((a,c)=>a+bal(c.id),0),recent=[...S.tx].sort((a,b)=>b.at-a.at),od=S.customers.filter(c=>overdue(c.id)).length,dt=S.customers.filter(c=>dueToday(c.id)).length;
+ let h=`<div class="head"><div class="logo">${I.store}</div><div><h1>STORE MATIC</h1><p>${S.user&&S.user.name?esc(S.user.name):t('Business Management')}</p></div></div>`;
+ if(view==='home'){
+  h+=`<div class="stats"><div class="card stat"><div class="ic">${I.users}</div><small>${t('Total Customers')}</small><b>${num(S.customers.length)}</b></div><div class="card stat due"><div class="ic">${I.wallet}</div><small>${t('Total Due')}</small><b>${fmt(due)}</b></div></div>
+  ${dt&&S.dis!==today()?`<div class="warn today"><span data-act="seen">${num(dt)} ${t('customers pay today')}</span><button data-act="dismiss">×</button></div>`:''}${od&&S.dis!==today()?`<div class="warn"><span data-act="seen">${num(od)} ${t('customers are overdue')}</span><button data-act="dismiss">×</button></div>`:''}<h2>${t('Quick Actions')}</h2><div class="actions">
+  ${[['addc','Add Customer','user'],['list','Customer List','list'],['due','Add Due','wallet'],['pay','Receive Payment','recv']].map(a=>`<button class="act" data-act="${a[0]}"><span class="ic">${I[a[2]]}</span>${t(a[1])}</button>`).join('')}</div>
+  <button class="search" data-act="list">${I.search}<span>${t('Search customer')}</span></button>
+  <h2>${t('Recent Activity')}</h2><div class="card">${recent.slice(0,4).map(x=>txRow(x)).join('')||`<div class="empty">${t('No transactions found')}</div>`}</div>`;
+ }else if(view==='history'){
+  const day=recent.filter(x=>Date.now()-x.at<864e5),list=histMode==='24h'?day:recent,sum=ty=>day.reduce((a,x)=>x.type===ty?a+x.amt:a,0);
+  h+=`<h2 style="margin-top:0">${t('History')}</h2><div class="seg" style="margin-bottom:10px"><button data-act="hm:24h" class="${histMode==='24h'?'on':''}">${t('Last 24 hours')}</button><button data-act="hm:all" class="${histMode==='all'?'on':''}">${t('All')}</button></div><p class="hint" style="margin:0 0 12px">${t('Updates automatically every 24 hours')}</p>
+  <div class="stats" style="margin-bottom:12px"><div class="card stat due"><small>${t('Due Added')}</small><b>${fmt(sum('due'))}</b></div><div class="card stat"><small>${t('Payment Received')}</small><b style="color:var(--green)">${fmt(sum('pay'))}</b></div></div>
+  <div class="card">${list.map(x=>txRow(x)).join('')||`<div class="empty">${t('No transactions found')}</div>`}</div>`;
+ }else if(view==='reports'){
+  const rec=S.tx.reduce((a,x)=>x.type==='pay'?a+x.amt:a,0),giv=S.tx.reduce((a,x)=>x.type==='due'?a+x.amt:a,0),per=(ms,ty)=>S.tx.reduce((a,x)=>x.type===ty&&x.at>=ms?a+x.amt:a,0),d0=new Date(),t0=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()).getTime(),m0=new Date(d0.getFullYear(),d0.getMonth(),1).getTime(),top=S.customers.map(c=>({c,b:bal(c.id)})).filter(o=>o.b>0).sort((a,b)=>b.b-a.b).slice(0,6),mx=top[0]?top[0].b:1;
+  h+=`<h2 style="margin-top:0">${t('Reports')}</h2><div class="grid2"><div class="card stat"><small>${t('Total Given')}</small><b>${fmt(giv)}</b></div><div class="card stat"><small>${t('Total Received')}</small><b style="color:var(--green)">${fmt(rec)}</b></div><div class="card stat due"><small>${t('Total Due')}</small><b>${fmt(due)}</b></div><div class="card stat"><small>${t('Overdue customers')}</small><b style="color:var(--red)">${num(od)}</b></div></div><div class="card">${[['Today',t0],['This month',m0]].map(p=>`<div class="row"><div class="m"><b>${t(p[0])}</b><small>${t('Given')}: <span class="amt-due">${fmt(per(p[1],'due'))}</span></small></div><span class="amt-pay">${t('Received')}: ${fmt(per(p[1],'pay'))}</span></div>`).join('')}</div>
+  <h2>${t('Top Dues')}</h2><div class="card">${top.map(o=>`<div style="padding:9px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(o.c.name)}</b><span class="amt-due">${fmt(o.b)}</span></div><div class="bar"><i style="width:${Math.max(4,o.b/mx*100)}%"></i></div></div>`).join('')||`<div class="empty">${t('All clear!')}</div>`}</div>`;
+ }else{
+  h+=`<h2 style="margin-top:0">${t('Settings')}</h2><div class="card"><label style="margin-top:0">${t('Language')} / ভাষা</label><div class="seg"><button data-act="lang:en" class="${S.lang==='en'?'on':''}">English</button><button data-act="lang:bn" class="${S.lang==='bn'?'on':''}">বাংলা</button></div>
+  <label>${t('Theme')}</label><div class="seg">${['dark','light'].map(k=>`<button data-act="theme:${k}" class="${(S.theme==='light'?'light':'dark')===k?'on':''}">${t(k[0].toUpperCase()+k.slice(1))}</button>`).join('')}</div>
+  <label>${t('Backup')}</label><button class="ghost" style="width:100%" data-act="backup">${t('Backup & Restore')}</button><label>${t('PIN Lock')}</label><div class="pair" style="margin-top:0"><button class="ghost" data-act="pin">${t(S.pin?'Change PIN':'Set PIN')}</button>${S.pin?`<button class="ghost" data-act="lock">${t('Lock now')}</button><button class="ghost" style="color:var(--red)" data-act="unpin">${t('Remove PIN')}</button>`:''}</div><p class="hint" style="margin-top:14px">${t('Data is saved on this device only.')}</p></div>`
+  h+=`<div class="card" style="margin-top:12px"><label style="margin-top:0">${a$('Account')}</label><div class="row" style="border:0;padding:6px 0"><div class="dot due" style="background:var(--card2);color:var(--accent)">${I.user}</div><div style="min-width:0"><b>${esc(S.user?S.user.name:'')}</b><div class="hint" style="min-height:0">${esc(S.user?S.user.phone:'')}</div></div></div><p class="hint" style="margin:12px 0 8px">☁ ${Cloud.on?a$('Cloud on'):a$('Cloud demo')}<br>${a$('Last backup')}: ${S.lastBackup?when(S.lastBackup):a$('Not yet')}</p><button class="ghost" style="width:100%;margin-bottom:10px" data-act="bnow">${a$('Backup now')}</button><button class="danger" data-act="logout">${a$('Logout')}</button><button class="ghost" style="width:100%;margin-top:10px;color:var(--red)" data-act="wipe">${wipeArm?a$('Tap again to confirm'):a$('Clear this device')}</button><p class="hint" style="margin:8px 0 0">${a$('Clear note')}</p></div>`;
+ }
+ $('#app').innerHTML=h+`<nav><div>${[['home','Home','home'],['history','History','hist'],['reports','Reports','rep'],['settings','Settings','set']].map(n=>`<button data-act="nav:${n[0]}" class="${view===n[0]?'on':''}">${I[n[2]]}${t(n[1])}</button>`).join('')}</div></nav>`;
+}
+function openAddCustomer(){
+ sheet(t('Add Customer'),`<label>${t('Customer Name')}</label><input id="n" placeholder="${t('Enter Customer Name')}" autocomplete="off"><label>${t('Phone Number')}</label><input id="p" type="tel" inputmode="tel"><label>${t('Address')}</label><input id="a"><button class="primary" id="go">${t('Save Customer')}</button>`,()=>{
+  $('#go').onclick=()=>{const n=$('#n').value.trim();if(!n)return toast(t('Please enter customer name.'),false);
+   S.customers.push({id:S.seq++,name:n,phone:$('#p').value.trim(),address:$('#a').value.trim()});save();closeSheet();render();toast(t('Customer saved successfully!'))}});
+}
+function openMoney(type,pre){
+ const due=type==='due';let sel=pre?String(pre):'';
+ sheet(t(due?'Add Due':'Receive Payment'),`<label>${t('Customer')}</label><div class="dd"><button type="button" class="ddb" id="ddb"><span id="ddt"></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddp" id="ddp"><input id="q" placeholder="${t('Search by name or phone')}" autocomplete="off"><div id="ddl"></div></div></div><div class="hint" id="cur"></div><label>${t('Amount')}</label><div class="amt"><span>৳</span><input id="am" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"><em>BDT</em></div><div class="hint" style="margin-top:6px">${t('Date')}: ${new Date().toLocaleDateString(S.lang==='bn'?'bn-BD':'en-GB',{day:'2-digit',month:'short',year:'numeric'})} (${t('Today')})</div>${due?`<label>${t('Note')} (${t('Optional')})</label><textarea id="nt" rows="3" style="min-height:90px;resize:vertical" placeholder="${t('Note (e.g. rice 5 kg)')}"></textarea><label>${t('Due Date')} (${t('Optional')})</label><div class="pair" style="margin-top:0"><input id="dud" type="text" inputmode="numeric" autocomplete="off" placeholder="${t('Days')} (${t('e.g.')} 10)" style="flex:1"><input id="dud2" type="date" style="flex:1.4"></div><div class="hint" id="dh"></div>`:''}<button class="primary" id="go">${t(due?'Save Due':'Save Payment')}</button>`,()=>{
+  const q=$('#q'),cur=$('#cur'),p=$('#ddp'),l=$('#ddl');
+  const upd=()=>{const c=S.customers.find(x=>String(x.id)===sel);if(!c)sel='';$('#ddt').textContent=c?c.name+' (ID: '+c.id+')':t('Select Customer');cur.textContent=c?t('Current due')+': '+fmt(bal(c.id)):''};
+  const fill=()=>{const k=q.value.trim().toLowerCase();const m=S.customers.filter(c=>c.name.toLowerCase().includes(k)||(c.phone||'').includes(k));l.innerHTML=m.map(c=>`<button type="button" class="ddo ${String(c.id)===sel?'on':''}" data-id="${c.id}">${esc(c.name)} <small>(ID: ${c.id})</small></button>`).join('')||`<div class="empty">${t('No customers found')}</div>`};
+  $('#ddb').onclick=()=>{p.classList.toggle('open');if(p.classList.contains('open')){q.value='';fill();q.focus()}};
+  l.onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;sel=b.dataset.id;p.classList.remove('open');upd();$('#am').focus()};
+  q.oninput=fill;upd();$('#am').oninput=e=>{e.target.value=e.target.value.replace(/[^0-9.]/g,'')};if(sel)$('#am').focus();if(due){const dd=$('#dud'),d2=$('#dud2'),dh=$('#dh');const show=()=>{dh.textContent=d2.value?t('Due Date')+': '+new Date(d2.value+'T00:00').toLocaleDateString(S.lang==='bn'?'bn-BD':'en-GB',{day:'2-digit',month:'short',year:'numeric'}):''};
+   dd.oninput=()=>{dd.value=dd.value.replace(/\D/g,'');if(+dd.value>3650)dd.value='3650';const n=+dd.value;d2.value=n>0?dueIn(n):'';show()};
+   d2.onchange=()=>{if(d2.value){const df=Math.round((new Date(d2.value+'T00:00')-new Date(today()+'T00:00'))/864e5);dd.value=df>0?df:''}else dd.value='';show()}}
+  $('#go').onclick=()=>{
+   const id=+sel,amt=parseFloat($('#am').value);
+   if(!id)return toast(t('Please select a customer.'),false);
+   if(!$('#am').value.trim())return toast(t('Please enter an amount.'),false);
+   if(!(amt>0))return toast(t('Amount must be greater than zero.'),false);
+   const b=bal(id);
+   if(!due){if(b<=0)return toast(t('This customer has no remaining due.'),false);if(amt>b)return toast(t('Payment cannot be greater than remaining due.'),false)}
+   S.tx.push({id:S.seq++,cid:id,type,amt,at:Date.now(),note:due?$('#nt').value.trim():'',due:due?$('#dud2').value:''});save();closeSheet();render();
+   toast(due?t('Due saved successfully!'):t('Payment saved successfully!')+' · '+t('Remaining Due')+': '+fmt(b-amt));
+  }});
+}
+function openList(){
+ sheet(t('Customer List'),`<input id="q" placeholder="${t('Search by name or phone')}" autocomplete="off"><div id="lst"></div>`,()=>{
+  const draw=()=>{const k=$('#q').value.trim().toLowerCase();
+   const m=S.customers.filter(c=>c.name.toLowerCase().includes(k)||(c.phone||'').toLowerCase().includes(k)).sort((a,b)=>a.name.localeCompare(b.name));
+   $('#lst').innerHTML=m.map(c=>{const b=bal(c.id);return `<button class="cust" data-act="cust:${c.id}"><b>${esc(c.name)}${overdue(c.id)?`<span class="badge">${t('Overdue')}</span>`:''}${dueToday(c.id)?`<span class="badge today">${t('Due today')}</span>`:''}</b><small>${t('Phone')}: ${esc(c.phone||'-')}</small><small>${t('Address')}: ${esc(c.address||'-')}</small><div class="d ${b>0?'':'ok'}">${t('Due')}: ${fmt(b)}</div></button>`}).join('')||`<div class="empty">${t('No customers found')}</div>`};
+  $('#q').oninput=draw;draw();$('#q').focus()});
+}
+function openCustomer(id){
+ const c=S.customers.find(x=>x.id===id);if(!c)return;curC=id;const p=ph(c.phone),msg=encodeURIComponent(S.lang==='bn'?`${c.name}, আপনার কাছে ${fmt(bal(id))} বাকি আছে। অনুগ্রহ করে পরিশোধ করুন। – Store Matic`:`Hello ${c.name}, you have a due of ${fmt(bal(id))}. Please pay when you can. – Store Matic`),b=bal(id),tx=S.tx.filter(x=>x.cid===id).sort((a,b)=>b.at-a.at);
+ sheet(c.name,`<div class="card">${overdue(id)?`<span class="badge" style="margin:0 0 8px">${t('Overdue')}</span><br>`:''}${dueToday(id)?`<span class="badge today" style="margin:0 0 8px">${t('Due today')}</span><br>`:''}<small style="color:var(--muted)">${t('Phone')}: ${esc(c.phone||'-')} · ${t('Address')}: ${esc(c.address||'-')}</small><div class="stat due"><b style="font-size:28px;${b>0?'':'color:var(--green)'}">${fmt(b)}</b></div><div class="pair"><button class="ghost" data-act="due:${id}">${t('Add Due')}</button><button class="ghost" data-act="pay:${id}">${t('Receive Payment')}</button></div><div class="pair">${c.phone?`<a class="ghost" href="tel:${esc(c.phone)}">${t('Call')}</a><a class="ghost" target="_blank" rel="noopener" href="sms:${esc(c.phone)}?body=${msg}">${t('SMS')}</a><a class="ghost" target="_blank" rel="noopener" href="https://wa.me/${p}?text=${msg}">${t('WhatsApp')}</a>`:''}</div><div class="pair"><button class="ghost" data-act="stmt:${id}">${t('Statement')}</button><button class="ghost" data-act="editc:${id}">${t('Edit')}</button><button class="ghost" style="color:var(--red)" data-act="delc:${id}">${armDel===id?t('Tap again to delete'):t('Delete customer')}</button></div></div><h2>${t('Transaction History')}</h2><div class="card">${tx.map(x=>txRow(x,false,true)).join('')||`<div class="empty">${t('No transactions found')}</div>`}</div>`);
+}
+function openReminders(){
+ const list=S.customers.filter(c=>openDues(c.id).some(x=>x.due&&x.due<=today()));
+ sheet(t('Reminders'),list.map(c=>`<div class="card" style="margin-bottom:12px"><b>${esc(c.name)}</b>${overdue(c.id)?`<span class="badge">${t('Overdue')}</span>`:`<span class="badge today">${t('Due today')}</span>`}<div class="amt-due" style="margin:6px 0">${fmt(bal(c.id))}</div><label style="margin-top:6px">${t('New due date')}</label><div class="pair" style="margin-top:0"><input class="rd" data-c="${c.id}" type="text" inputmode="numeric" autocomplete="off" placeholder="${t('Days')} (${t('e.g.')} 10)" style="flex:1"><input class="rt" data-c="${c.id}" type="date" style="flex:1.4"></div><button class="ghost" style="width:100%" data-act="newdue:${c.id}">${t('Save new date')}</button></div>`).join('')||`<div class="empty">${t('All clear!')}</div>`,()=>{
+  const body=$('#sheetBody');
+  body.oninput=e=>{const d=e.target.closest('.rd');if(!d)return;d.value=d.value.replace(/\D/g,'').slice(0,4);const n=+d.value;body.querySelector('.rt[data-c="'+d.dataset.c+'"]').value=n>0?dueIn(n):''};
+  body.onchange=e=>{const r=e.target.closest('.rt');if(!r)return;const df=r.value?Math.round((new Date(r.value+'T00:00')-new Date(today()+'T00:00'))/864e5):0;body.querySelector('.rd[data-c="'+r.dataset.c+'"]').value=df>0?df:''}})}
+function copy(txt){const ok=()=>toast(t('Copied!'));const fb=()=>{const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()};try{navigator.clipboard.writeText(txt).then(ok,fb)}catch(e){fb()}}
+function openEditCustomer(id){const c=S.customers.find(x=>x.id===id);if(!c)return;
+ sheet(t('Edit'),`<label>${t('Customer Name')}</label><input id="n" value="${esc(c.name)}"><label>${t('Phone Number')}</label><input id="p" type="tel" value="${esc(c.phone)}"><label>${t('Address')}</label><input id="a" value="${esc(c.address)}"><button class="primary" id="go">${t('Save Changes')}</button>`,()=>{
+  $('#go').onclick=()=>{const n=$('#n').value.trim();if(!n)return toast(t('Please enter customer name.'),false);c.name=n;c.phone=$('#p').value.trim();c.address=$('#a').value.trim();save();render();openCustomer(id);toast(t('Customer updated!'))}})}
+function stmtText(id){const c=S.customers.find(x=>x.id===id),tx=S.tx.filter(x=>x.cid===id).sort((a,b)=>a.at-b.at);let r=0;
+ const lines=tx.map(x=>{r+=x.type==='due'?x.amt:-x.amt;return when(x.at)+' | '+t(x.type==='due'?'Due Added':'Payment Received')+' | '+fmt(x.amt)+(x.note?' | '+x.note:'')+' | '+fmt(r)});
+ return 'Store Matic – '+t('Statement')+'\n'+c.name+(c.phone?' ('+c.phone+')':'')+'\n\n'+lines.join('\n')+'\n\n'+t('Closing balance')+': '+fmt(r)}
+function openStatement(id){const c=S.customers.find(x=>x.id===id);if(!c)return;const txt=stmtText(id);
+ sheet(t('Statement'),`<pre style="white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:13px;line-height:1.6;font-family:inherit">${esc(txt)}</pre><div class="pair"><button class="ghost" id="cp">${t('Copy text')}</button><a class="ghost" target="_blank" rel="noopener" href="https://wa.me/${ph(c.phone)}?text=${encodeURIComponent(txt)}">${t('Share on WhatsApp')}</a></div>`,()=>{$('#cp').onclick=()=>copy(txt)})}
+function openBackup(){const json=JSON.stringify({customers:S.customers,tx:S.tx,seq:S.seq});
+ sheet(t('Backup & Restore'),`<p class="hint">${t('Backup note')}</p><textarea id="bk">${esc(json)}</textarea><div class="pair"><button class="ghost" id="cb">${t('Copy backup')}</button><button class="ghost" id="rs">${t('Restore')}</button></div>`,()=>{
+  $('#cb').onclick=()=>copy($('#bk').value);
+  $('#rs').onclick=()=>{try{const d=JSON.parse($('#bk').value);if(!Array.isArray(d.customers)||!Array.isArray(d.tx))throw 0;S.customers=d.customers;S.tx=d.tx;S.seq=d.seq||Math.max(0,...d.customers.map(c=>c.id),...d.tx.map(x=>x.id))+1;save();closeSheet();render();toast(t('Backup restored!'))}catch(e){toast(t('Invalid backup'),false)}}})}
+function openPin(){sheet(t('Set PIN'),`<input id="pn" type="password" inputmode="numeric" maxlength="6" placeholder="${t('Enter PIN')}"><button class="primary" id="go">${t('Set PIN')}</button>`,()=>{$('#go').onclick=()=>{const v=$('#pn').value.trim();if(!/^\d{4,6}$/.test(v))return toast(t('PIN must be 4 to 6 digits'),false);S.pin=v;save();closeSheet();render();toast(t('PIN saved'))}})}
+function lockNow(){if(!S.pin)return;closeSheet();const L=$('#lock');L.innerHTML=`<h2 style="margin:0">Store Matic</h2><input id="lp" type="password" inputmode="numeric" maxlength="6" placeholder="${t('Enter PIN')}" autocomplete="off"><button class="primary" id="lg" style="max-width:260px">${t('Unlock')}</button>`;L.classList.add('on');
+ const go=()=>{if($('#lp').value===S.pin)L.classList.remove('on');else{toast(t('Wrong PIN'),false);$('#lp').value=''}};$('#lg').onclick=go;$('#lp').onkeydown=e=>{if(e.key==='Enter')go()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lockNow()});
+document.addEventListener('click',e=>{
+ if(e.target.id==='sheetWrap')return closeSheet();
+ const el=e.target.closest('[data-act]');if(!el)return;
+ const [a,v]=el.dataset.act.split(':');
+ if(a!=='reset'&&resetArm){resetArm=false}
+ if(a!=='wipe'&&wipeArm){wipeArm=false}
+ if(a==='close')closeSheet();
+ else if(a==='addc')openAddCustomer();
+ else if(a==='list')openList();
+ else if(a==='due'||a==='pay')openMoney(a,v);
+ else if(a==='cust'){armTx=armDel=0;openCustomer(+v)}
+ else if(a==='nav'){view=v;render();scrollTo(0,0)}
+ else if(a==='hm'){histMode=v;render()}
+ else if(a==='seen'){S.dis=today();save();render();openReminders()}
+ else if(a==='newdue'){const id=+v,r=$('#sheetBody .rt[data-c="'+id+'"]').value;if(!r||r<=today())return toast(t('Pick a future date'),false);openDues(id).forEach(x=>{if(x.due&&x.due<=today())x.due=r});save();render();openReminders();toast(t('Due date updated!'))}
+ else if(a==='dismiss'){S.dis=today();save();render()}
+ else if(a==='backup')openBackup();
+ else if(a==='pin')openPin();
+ else if(a==='lock')lockNow();
+ else if(a==='unpin'){S.pin='';save();render();toast(t('PIN removed'))}
+ else if(a==='stmt')openStatement(+v);
+ else if(a==='editc')openEditCustomer(+v);
+ else if(a==='delc'){const id=+v;if(armDel===id){S.customers=S.customers.filter(c=>c.id!==id);S.tx=S.tx.filter(x=>x.cid!==id);armDel=0;save();closeSheet();render();toast(t('Customer deleted'))}else{armDel=id;openCustomer(id)}}
+ else if(a==='dtx'){const id=+v;if(armTx===id){S.tx=S.tx.filter(x=>x.id!==id);armTx=0;save();render();openCustomer(curC);toast(t('Transaction deleted'))}else{armTx=id;openCustomer(curC)}}
+ else if(a==='logout'){clearTimeout(cloudT);pushNow().finally(()=>Cloud.out());S.in=false;save();showAuth('login');toast(a$('Logged out'))}
+ else if(a==='bnow')pushNow(true);
+ else if(a==='wipe'){if(!wipeArm){wipeArm=true;render();return}wipeArm=false;doWipe()}
+ else if(a==='lang'){S.lang=v;save();render()}
+ else if(a==='theme'){S.theme=v;save();render()}
+ else if(a==='reset'){if(!resetArm){resetArm=true;render()}else{resetArm=false;S.customers=[];S.tx=[];S.seq=1;save();render();toast(t('Data was reset'))}}
+});
+
+var wipeArm=false,cloudT=0;
+const normPh=v=>{v=String(v||'').replace(/\D/g,'');if(v.length===13&&v.startsWith('88'))v=v.slice(2);return v};
+const okPh=v=>/^01[3-9]\d{8}$/.test(v);
+const mkSalt=()=>{try{return Array.from(crypto.getRandomValues(new Uint8Array(12))).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return Date.now()+Math.random().toString(36).slice(2)}};
+const hashPw=async(pw,salt)=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pw));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const ch of salt+':'+pw)h=((h<<5)+h+ch.codePointAt(0))>>>0;return 'f'+h.toString(16)}};
+const persist=()=>{try{localStorage.setItem('sohoj-hisab',JSON.stringify(S))}catch(e){}};
+
+/* ================= ONLINE BACKUP (Firebase, free Spark plan) =================
+   1) console.firebase.google.com -> create project -> add a Web app -> copy its config here.
+   2) Build -> Authentication -> Sign-in method -> enable "Email/Password".
+   3) Build -> Firestore Database -> create (production mode), then Rules:
+        rules_version='2'; service cloud.firestore { match /databases/{db}/documents {
+          match /users/{uid} { allow read, write: if request.auth != null && request.auth.uid == uid; } } }
+   Login = mobile number + 6-digit PIN (stored by Firebase as a hashed password; the number becomes
+   <number>@storematic.app). Leave apiKey empty to run in DEMO mode (backup kept in this browser only). */
+const FB_CONFIG={apiKey:'AIzaSyANcvn1RzUHROq2FiSARTiLSYySqT3AZDU',authDomain:'store-matic.firebaseapp.com',projectId:'store-matic',storageBucket:'store-matic.firebasestorage.app',messagingSenderId:'725699880046',appId:'1:725699880046:web:fbe491efb3556f4af0b27f'};
+let _fb=null;
+async function fb(){
+ if(_fb)return _fb;
+ if(!(window.firebase&&firebase.apps&&firebase.apps.length)){
+  for(const f of['app','auth','firestore'])await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-'+f+'-compat.js';sc.onload=ok;sc.onerror=()=>no(new Error('net'));document.head.appendChild(sc)});
+  firebase.initializeApp(FB_CONFIG);
+ }
+ return _fb=firebase;
+}
+const fbMail=ph=>ph+'@storematic.app',fbPwd=pin=>'sm'+pin;
+const fbErr=e=>{const c=(e&&e.code)||'';return new Error(c==='auth/email-already-in-use'?'exists':c==='auth/too-many-requests'?'many':(c==='auth/network-request-failed'||e.message==='net')?'net':/invalid|wrong|not-found/.test(c)?'bad':'fail')};
+const demoDB=()=>{try{return JSON.parse(localStorage.getItem('sohoj-demo-cloud')||'{}')}catch(e){return{}}};
+const demoSave=d=>localStorage.setItem('sohoj-demo-cloud',JSON.stringify(d));
+const Cloud={cur:'',
+ get on(){return !!FB_CONFIG.apiKey},
+ async register(ph,pin){
+  if(!this.on){const d=demoDB();if(d[ph])throw new Error('exists');const salt=mkSalt();d[ph]={salt,hash:await hashPw(pin,salt),data:null};demoSave(d);this.cur=ph;return}
+  try{await(await fb()).auth().createUserWithEmailAndPassword(fbMail(ph),fbPwd(pin))}catch(e){throw fbErr(e)}},
+ async login(ph,pin){
+  if(!this.on){const a=demoDB()[ph];if(!a||await hashPw(pin,a.salt)!==a.hash)throw new Error('bad');this.cur=ph;return a.data}
+  const f=await fb();try{await f.auth().signInWithEmailAndPassword(fbMail(ph),fbPwd(pin))}catch(e){throw fbErr(e)}
+  try{const d=await f.firestore().collection('users').doc(f.auth().currentUser.uid).get();return d.exists?JSON.parse(d.data().json):null}catch(e){throw new Error('net')}},
+ async push(data){
+  if(!this.on){const d=demoDB(),ph=this.cur||(S.user&&S.user.phone);if(!d[ph])throw new Error('noacct');d[ph].data=data;demoSave(d);return}
+  const f=await fb();let u=f.auth().currentUser;
+  if(!u)u=await new Promise(r=>{const off=f.auth().onAuthStateChanged(x=>{off();r(x)})});
+  if(!u)throw new Error('noauth');
+  await f.firestore().collection('users').doc(u.uid).set({json:JSON.stringify(data),at:Date.now()})},
+ async out(){this.cur='';try{if(this.on)await(await fb()).auth().signOut()}catch(e){}}
+};
+const snapshot=()=>({user:{name:S.user.name,phone:S.user.phone},customers:S.customers,tx:S.tx,seq:S.seq,at:Date.now()});
+async function pushNow(manual){
+ if(!S.user||!S.in)return;
+ try{await Cloud.push(snapshot());S.lastBackup=Date.now();persist();if(view==='settings'&&!document.hidden)render();if(manual===true)toast(a$('Backed up!'))}
+ catch(e){if(manual===true)toast(a$('Backup failed'),false)}
+}
+function cloudSoon(){if(!S.in||!S.user)return;clearTimeout(cloudT);cloudT=setTimeout(pushNow,1500)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(cloudT);pushNow()}});
+async function doWipe(){
+ clearTimeout(cloudT);await pushNow();await Cloud.out();
+ S.customers=[];S.tx=[];S.seq=1;S.user=null;S.in=false;S.keep=false;S.pin='';S.lastBackup=0;save();
+ render();showAuth('register');toast(a$('Device cleared'));
+}
+
+let aMode='';
+function showAuth(mode){
+ const A=$('#auth');aMode=mode||(S.user&&S.user.hash?'login':'register');
+ const pw=(id,ac)=>`<div class="pw"><input id="${id}" type="password" inputmode="numeric" maxlength="6" autocomplete="${ac}" placeholder="••••••"><button type="button" class="eye" data-eye="${id}">${a$('Show')}</button></div>`;
+ const keep=`<label class="chk"><input type="checkbox" id="au-keep" ${S.keep||!S.user?'checked':''}> ${a$('Keep me logged in')}</label>`;
+ const phoneF=`<label>${a$('Mobile number')}</label><input id="au-phone" type="tel" inputmode="tel" maxlength="14" placeholder="01XXXXXXXXX" autocomplete="tel">`;
+ let body='';
+ if(aMode==='register')body=`<h2>${a$('Create your account')}</h2><p class="sub">${a$('Reg sub')}</p>
+  <label>${a$('Full name')}</label><input id="au-name" autocomplete="name">${phoneF}
+  <label>${a$('PIN (6 digits)')}</label>${pw('au-pin','new-password')}<label>${a$('Confirm PIN')}</label>${pw('au-pin2','new-password')}
+  ${keep}<button class="primary" id="au-go">${a$('Register')}</button><button class="alink" id="au-switch">${a$('Have account? Login')}</button>
+  <p class="hint" style="text-align:center">${a$('PIN note')}</p>${Cloud.on?'':`<div class="demo">${a$('Demo cloud note')}</div>`}`;
+ else body=`<h2>${a$('Welcome back')}</h2><p class="sub">${a$('Login sub')}</p>
+  ${phoneF}<label>${a$('PIN (6 digits)')}</label>${pw('au-pin','current-password')}
+  ${keep}<button class="primary" id="au-go">${a$('Login')}</button><button class="alink" id="au-switch">${a$('New here? Register')}</button>
+  <p class="hint" style="text-align:center">${a$('PIN note')}</p>`;
+ A.innerHTML=`<div class="authbox"><div class="alang"><button data-al="en" class="${S.lang==='en'?'on':''}">English</button><button data-al="bn" class="${S.lang==='bn'?'on':''}">বাংলা</button></div>
+  <div class="brand"><div class="logo">${I.store}</div><h1>STORE MATIC</h1></div>${body}</div>`;
+ A.classList.add('on');A.scrollTop=0;
+ if(S.user){if($('#au-name'))$('#au-name').value=S.user.name||'';$('#au-phone').value=S.user.phone||''}
+ A.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{const v=['au-name','au-phone'].map(i=>$('#'+i)?$('#'+i).value:'');S.lang=b.dataset.al;save();render();showAuth(aMode);['au-name','au-phone'].forEach((id,k)=>{if($('#'+id)&&v[k])$('#'+id).value=v[k]})});
+ A.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=$('#'+b.dataset.eye),sh=i.type==='password';i.type=sh?'text':'password';b.textContent=a$(sh?'Hide':'Show')});
+ A.querySelectorAll('input[inputmode="numeric"]').forEach(i=>i.oninput=()=>{i.value=i.value.replace(/\D/g,'')});
+ A.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')$('#au-go').click()});
+ $('#au-go').onclick=aMode==='register'?doRegister:doLogin;
+ $('#au-switch').onclick=()=>{const v=$('#au-phone').value;showAuth(aMode==='register'?'login':'register');if(v)$('#au-phone').value=v};
+}
+const busy=b=>{const g=$('#au-go');if(g)g.disabled=b};
+const cloudMsg=e=>({exists:'Already registered',bad:'Wrong number or PIN',many:'Too many attempts, try later',net:'Server error'}[e.message]||'Server error');
+function enter(restored,keep){
+ S.keep=!!keep;S.in=true;save();pushNow();
+ $('#auth').classList.remove('on');render();
+ toast(restored?a$('Data restored'):a$('Welcome back')+(S.user.name?', '+S.user.name:''));
+}
+async function doRegister(){
+ const name=$('#au-name').value.trim(),mob=normPh($('#au-phone').value),pin=$('#au-pin').value,pin2=$('#au-pin2').value,keep=$('#au-keep').checked;
+ if(name.length<2)return toast(a$('Enter your full name'),false);
+ if(!okPh(mob))return toast(a$('Enter a valid mobile number (01XXXXXXXXX)'),false);
+ if(!/^\d{6}$/.test(pin))return toast(a$('PIN must be 6 digits'),false);
+ if(pin!==pin2)return toast(a$('PINs do not match'),false);
+ busy(true);
+ try{
+  await Cloud.register(mob,pin);
+  const salt=mkSalt(),hash=await hashPw(pin,salt);
+  if(!(S.user&&S.user.phone===mob)){S.customers=[];S.tx=[];S.seq=1;S.pin=''}
+  S.user={name,phone:mob,salt,hash,at:Date.now()};
+  enter(false,keep);toast(a$('Account created!'));
+ }catch(e){
+  if(e.message==='exists'){toast(a$('Already registered'),false);showAuth('login');$('#au-phone').value=mob}
+  else toast(a$(cloudMsg(e)),false);
+ }finally{busy(false)}
+}
+async function doLogin(){
+ const mob=normPh($('#au-phone').value),pin=$('#au-pin').value,keep=$('#au-keep').checked;
+ if(!okPh(mob))return toast(a$('Enter a valid mobile number (01XXXXXXXXX)'),false);
+ if(!/^\d{6}$/.test(pin))return toast(a$('PIN must be 6 digits'),false);
+ busy(true);
+ try{
+  const same=!!S.user&&S.user.phone===mob;
+  if(same&&S.user.hash&&await hashPw(pin,S.user.salt)===S.user.hash){
+   enter(false,keep);Cloud.login(mob,pin).then(pushNow).catch(()=>{});return}
+  let data;try{data=await Cloud.login(mob,pin)}catch(e){return toast(a$(cloudMsg(e)),false)}
+  const salt=mkSalt(),hash=await hashPw(pin,salt),has=d=>d&&((d.customers||[]).length||(d.tx||[]).length);
+  let restored=false;
+  if(same){
+   if(has(data)&&!S.customers.length&&!S.tx.length){S.customers=data.customers||[];S.tx=data.tx||[];S.seq=data.seq||1;restored=true}
+   S.user.salt=salt;S.user.hash=hash;
+  }else{
+   S.customers=[];S.tx=[];S.seq=1;S.pin='';
+   if(data){S.customers=data.customers||[];S.tx=data.tx||[];S.seq=data.seq||1;restored=!!has(data)}
+   S.user={name:(data&&data.user&&data.user.name)||'',phone:mob,salt,hash,at:Date.now()};
+  }
+  enter(restored,keep);
+ }finally{busy(false)}
+}
+lockNow();
+setInterval(()=>{if(view==='history'&&!$('#sheetWrap').classList.contains('open'))render()},60000);
+render();
+const hashMode=()=>{const h=(location.hash||'').slice(1);return h==='login'||h==='register'?h:''};
+if(!S.in||!S.user)showAuth(hashMode()||(S.user&&S.user.hash?'login':'register'));
+addEventListener('hashchange',()=>{const m=hashMode();if(m&&!S.in)showAuth(m)});
+</script>
+</body>
+</html>
