@@ -24,6 +24,9 @@ jobs:
 
       - run: npm install
       - run: npx cap sync android
+      - name: Fix Cordova Gradle
+        run: |
+          sed -i 's/for (def func : cdvPluginPostBuildExtras)/def postBuildExtras = project.ext.has("cdvPluginPostBuildExtras") ? project.ext.cdvPluginPostBuildExtras : []\nfor (def func : postBuildExtras)/' android/capacitor-cordova-android-plugins/build.gradle
       - run: chmod +x android/gradlew
       - run: cd android && ./gradlew assembleDebug
 
