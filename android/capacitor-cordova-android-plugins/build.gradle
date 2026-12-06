@@ -54,6 +54,8 @@ dependencies {
 apply from: "cordova.variables.gradle"
 // PLUGIN GRADLE EXTENSIONS END
 
-for (def func : cdvPluginPostBuildExtras) {
+def postBuildExtras = project.ext.has('cdvPluginPostBuildExtras') ? project.ext.cdvPluginPostBuildExtras : []
+
+for (def func : postBuildExtras) {
     func()
 }
