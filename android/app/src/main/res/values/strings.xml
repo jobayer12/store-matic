@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Store Matic</string>
+    <string name="title_activity_main">Store Matic</string>
+    <string name="package_name">com.storematic.sohojhisab</string>
+    <string name="custom_url_scheme">com.storematic.sohojhisab</string>
+</resources>
